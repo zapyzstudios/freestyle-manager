@@ -80,9 +80,14 @@
         <span class="ps-key ml-1 hidden sm:inline-flex">R1</span>
       </nav>
 
-      <button id="btn-reset-save" class="ml-2 shrink-0 border border-red-500/40 bg-red-500/10 px-2.5 py-1 font-mono-hud text-[10px] font-bold uppercase text-red-400 transition hover:bg-red-500 hover:text-black">
-        RESET SAVE
-      </button>
+      <div class="ml-2 flex shrink-0 items-center gap-2">
+        <button id="btn-how-to-play" class="border border-cyan-400/50 bg-cyan-400/10 px-2.5 py-1 font-mono-hud text-[10px] font-bold uppercase text-cyan-300 transition hover:bg-cyan-400 hover:text-black">
+          ? CÓMO SE JUEGA
+        </button>
+        <button id="btn-reset-save" class="border border-red-500/40 bg-red-500/10 px-2.5 py-1 font-mono-hud text-[10px] font-bold uppercase text-red-400 transition hover:bg-red-500 hover:text-black">
+          RESET SAVE
+        </button>
+      </div>
     </div>
   </header>
 
@@ -394,6 +399,80 @@
         </button>
         <button id="btn-season-next" class="clip-bevel-sm bg-yellow-400 px-5 py-2.5 font-display text-lg font-black uppercase italic text-black shadow-[3px_3px_0px_#ff3b1f] hover:bg-yellow-300">
           ARRANCAR NUEVA TEMPORADA ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CÓMO SE JUEGA -->
+  <div id="modal-how-to-play" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+    <div class="street-card clip-bevel flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden border border-cyan-400/50">
+      <div class="flex items-center justify-between border-b border-zinc-800 bg-[#0d0e14] px-6 py-4">
+        <div>
+          <span class="bg-cyan-400 px-2 py-0.5 font-mono-hud text-[10px] font-extrabold uppercase text-black">MANUAL DEL MÁNAGER</span>
+          <h2 class="mt-1 font-display text-3xl font-black uppercase italic leading-none text-white">¿CÓMO SE JUEGA?</h2>
+        </div>
+        <button id="btn-how-to-play-close-top" class="border border-zinc-700 bg-zinc-900 px-3 py-1 font-mono-hud text-xs font-bold uppercase text-zinc-300 transition hover:border-yellow-400 hover:text-yellow-400">
+          ✕ CERRAR
+        </button>
+      </div>
+
+      <div class="flex-1 space-y-4 overflow-y-auto bg-[#0b0b10] p-6 text-sm text-zinc-200">
+        <!-- 1. Objetivo -->
+        <div class="border-l-4 border-yellow-400 bg-[#13141d] p-4">
+          <h3 class="font-display text-xl font-black uppercase italic text-yellow-400">1. TU OBJETIVO: LLEVAR TU CREW A DIV.1 NACIONAL</h3>
+          <p class="mt-1 text-xs leading-relaxed text-zinc-300">
+            Eres el mánager de una Crew de freestyle. Empiezas desde abajo en <strong class="text-white">Div.3 Parque</strong>, fichas MCs reales, gestionas su entrenamiento y pasta, y compites en temporadas de <strong class="text-white">9 jornadas</strong> para ascender hasta la élite (<strong class="text-white">Div.1 Gran Nacional</strong>).
+          </p>
+        </div>
+
+        <!-- 2. Bucle semanal -->
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="border border-zinc-800 bg-[#13141d] p-4">
+            <h4 class="font-display text-lg font-black uppercase italic text-cyan-400">2. CADA SEMANA (ANTES DE BATALLAR)</h4>
+            <ul class="mt-2 space-y-1.5 text-xs text-zinc-300">
+              <li><strong class="text-white">• PLANTILLA:</strong> Asigna un entrenamiento a cada MC (+Ingenio, +Flow, +Métricas...) o dales <strong class="text-lime-400">Descanso</strong> si están bajos de energía.</li>
+              <li><strong class="text-white">• MERCADO:</strong> Ficha MCs reales para subir el OVR de tu Crew o vende para hacer caja.</li>
+              <li><strong class="text-white">• CENTRAL:</strong> Elige a tu MC titular para la jornada y pulsa <strong class="text-yellow-400">AVANZAR JORNADA ▶</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="border border-zinc-800 bg-[#13141d] p-4">
+            <h4 class="font-display text-lg font-black uppercase italic text-[#ff5a3c]">3. FORMATO FMS & ASCENSOS</h4>
+            <ul class="mt-2 space-y-1.5 text-xs text-zinc-300">
+              <li><strong class="text-white">• PUNTUACIÓN:</strong> <span class="text-yellow-400 font-bold">3 pts</span> victoria directa · <span class="text-cyan-300 font-bold">2 pts</span> victoria en réplica · <span class="text-zinc-200 font-bold">1 pt</span> derrota en réplica · <span class="text-zinc-500 font-bold">0 pts</span> derrota directa.</li>
+              <li><strong class="text-white">• ASCENSO:</strong> Los <strong class="text-lime-400">2 primeros</strong> suben directo; el <strong class="text-cyan-400">3º</strong> juega Playoff de ascenso.</li>
+              <li><strong class="text-white">• DESCENSO:</strong> En Div.2 y Div.1, <strong class="text-red-400">9º y 10º</strong> bajan directo y el <strong class="text-amber-400">8º</strong> juega permanencia.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 4. Economía Comunio + Live Sync -->
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="border border-zinc-800 bg-[#13141d] p-4">
+            <h4 class="font-display text-lg font-black uppercase italic text-lime-400">4. ECONOMÍA ESTILO COMUNIO</h4>
+            <ul class="mt-2 space-y-1.5 text-xs text-zinc-300">
+              <li><strong class="text-white">• PRIMAS POR PTB:</strong> Cada batalla paga fijo + extra proporcional a los puntos de batalla (PTB) que saque tu MC.</li>
+              <li><strong class="text-white">• BONUS MVP:</strong> Si tu MC hace la puntuación más alta de toda la jornada, cobras un bonus gordo en caja y prestigio.</li>
+              <li><strong class="text-white">• MERCADO VIVO:</strong> El valor de los MCs sube o baja (▲/▼) según su rendimiento tras cada jornada.</li>
+            </ul>
+          </div>
+
+          <div class="border border-zinc-800 bg-[#13141d] p-4">
+            <h4 class="font-display text-lg font-black uppercase italic text-yellow-400">5. DATOS REALES (📡 LIVE SYNC)</h4>
+            <ul class="mt-2 space-y-1.5 text-xs text-zinc-300">
+              <li><strong class="text-white">• SYNC SEMANAL:</strong> Cada semana el juego lee datos reales de FreestyleStats (winrate, récord W-L y fotos).</li>
+              <li><strong class="text-white">• QUÉ AFECTA:</strong> El rendimiento real de los MCs mueve su <strong class="text-white">valor de mercado</strong> (▲/▼) y actualiza su ficha, igual que en Comunio.</li>
+              <li><strong class="text-white">• TU PARTIDA A SALVO:</strong> Tus entrenamientos, fichajes y clasificación se guardan en tu navegador y nunca se sobrescriben.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between border-t border-zinc-800 bg-[#0d0e14] px-6 py-3.5">
+        <span class="font-mono-hud text-[10px] uppercase text-zinc-500">CONSEJO: CUIDA LA ENERGÍA &gt; 50% PARA NO REGALAR RÉPLICAS</span>
+        <button id="btn-how-to-play-close" class="clip-bevel-sm bg-yellow-400 px-5 py-2 font-display text-lg font-black uppercase italic text-black shadow-[3px_3px_0px_#ff3b1f] hover:bg-yellow-300">
+          ENTENDIDO, A LA TARIMA ▶
         </button>
       </div>
     </div>

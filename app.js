@@ -1665,6 +1665,19 @@
     document.getElementById('btn-season-playoff').addEventListener('click', startPlayoffBattle);
     document.getElementById('btn-season-next').addEventListener('click', startNextSeason);
 
+    const howToModal = document.getElementById('modal-how-to-play');
+    const toggleHowTo = (show) => {
+      if (!howToModal) return;
+      howToModal.classList.toggle('hidden', !show);
+      howToModal.classList.toggle('flex', show);
+    };
+    document.getElementById('btn-how-to-play')?.addEventListener('click', () => toggleHowTo(true));
+    document.getElementById('btn-how-to-play-close')?.addEventListener('click', () => toggleHowTo(false));
+    document.getElementById('btn-how-to-play-close-top')?.addEventListener('click', () => toggleHowTo(false));
+    howToModal?.addEventListener('click', (e) => {
+      if (e.target === howToModal) toggleHowTo(false);
+    });
+
     document.getElementById('btn-reset-save').addEventListener('click', () => {
       if (!window.confirm('¿Reiniciar la partida desde la Temporada 1? Se borrará tu progreso en localStorage.')) {
         return;
