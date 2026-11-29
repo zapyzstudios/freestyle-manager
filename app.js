@@ -184,6 +184,44 @@
   };
 
   // --- Persistencia en localStorage ---
+  const pickWeeklyEvent = (excludeId = null) => {
+    const pool = WEEKLY_EVENTS.filter((e) => e.id !== excludeId);
+    const chosen = pool[Math.floor(Math.random() * pool.length)] || WEEKLY_EVENTS[0];
+    return {
+      eventId: chosen.id,
+      resolvedChoiceIndex: null,
+      resultText: null,
+      sponsorBet: null
+    };
+  };
+
+  const getCrewScouting = (rivalCrew) => {
+    if (!rivalCrew) return { topKey: 'ingenio', topLabel: 'Ingenio', tip: 'Sin datos' };
+    const catalog = [...STARTER_MCS, ...MARKET_MCS];
+    const realMatch = catalog.find(
+      (m) => m.name.toLowerCase() === (rivalCrew.aceName || '').toLowerCase()
+    );
+    const keys = ['ingenio', 'flow', 'metricas', 'dobleTempo', 'puestaEnEscena'];
+    let topKey = 'ingenio';
+    if (realMatch) {
+      topKey = keys.reduce((best, k) => (realMatch.stats[k] > realMatch.stats[best] ? k : best), keys[0]);
+    } else {
+      // Hash determinista por id de crew para que el scouting sea consistente toda la temporada
+      const hash = (rivalCrew.id || '').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      topKey = keys[hash % keys.length];
+    }
+    const topLabel = STAT_LABELS[topKey] || topKey;
+    const counter = BATTLE_TACTICS.find((t) => t.counters === topKey);
+    return {
+      topKey,
+      topLabel,
+      counterName: counter ? counter.name : null
+    };
+  };
+
+  const getSelectedTactic = () =>
+    BATTLE_TACTICS.find((t) => t.id === state.selectedTacticId) || BATTLE_TACTICS[0];
+
   const createInitialState = (crewName = '') => {
     const roster = deepClone(STARTER_MCS);
     const market = deepClone(MARKET_MCS);
@@ -207,6 +245,8 @@
       marketDeltas: {},
       weeklyPlans,
       selectedCompetitorId: roster[0].id,
+      selectedTacticId: BATTLE_TACTICS[0].id,
+      weeklyEvent: pickWeeklyEvent(),
       league: buildLeagueSeason(0, crewName),
       history: [],
       news: [
@@ -236,6 +276,8 @@
     parsed.roster = patchList(parsed.roster);
     parsed.market = patchList(parsed.market);
     if (!parsed.marketDeltas) parsed.marketDeltas = {};
+    if (!parsed.selectedTacticId) parsed.selectedTacticId = BATTLE_TACTICS[0].id;
+    if (!parsed.weeklyEvent || !parsed.weeklyEvent.eventId) parsed.weeklyEvent = pickWeeklyEvent();
     if (!parsed.season) parsed.season = 1;
     if (typeof parsed.divisionIndex !== 'number') {
       parsed.divisionIndex = parsed.prestige >= 70 ? 2 : parsed.prestige >= 35 ? 1 : 0;
@@ -416,12 +458,23 @@
     return `[DISCRETO] ${mcName} pasa por ${roundLabel} sin terminar de romper la plaza (${res.score} pts).`;
   };
 
-  const simulateBattle = (p1, p2, competitionLabel, p2CrewName) => {
+  const simulateBattle = (p1, p2, competitionLabel, p2CrewName, tactic = null, rivalTopStatKey = null) => {
+    const fighter1 = deepClone(p1);
+    let tacticCounterBonus = 0;
+    if (tactic && tactic.statMods) {
+      Object.entries(tactic.statMods).forEach(([k, delta]) => {
+        fighter1.stats[k] = clamp((fighter1.stats[k] || 60) + delta, 1, 99);
+      });
+      if (rivalTopStatKey && tactic.counters === rivalTopStatKey) {
+        tacticCounterBonus = 1.1; // +1.1 por ronda (~+3.3 PTB total) por lectura táctica
+      }
+    }
+
     const topic = BATTLE_TOPICS[Math.floor(Math.random() * BATTLE_TOPICS.length)];
     const roundConfigs = [
       {
         title: 'RONDA 01 // MINUTO LIBRE',
-        subtitle: 'Fluidez, ingenio y presencia inicial',
+        subtitle: tactic ? `Plan táctico: ${tactic.name}${tacticCounterBonus > 0 ? ' (COUNTER ✔)' : ''}` : 'Fluidez, ingenio y presencia inicial',
         topic: null,
         weights: { flow: 0.35, ingenio: 0.35, puestaEnEscena: 0.30 }
       },
@@ -444,7 +497,10 @@
     const steps = [];
 
     roundConfigs.forEach((cfg) => {
-      const r1 = computeRoundScore(p1, cfg.weights);
+      const r1 = computeRoundScore(fighter1, cfg.weights);
+      if (tacticCounterBonus > 0) {
+        r1.score = Number((r1.score + tacticCounterBonus).toFixed(1));
+      }
       const r2 = computeRoundScore(p2, cfg.weights);
       p1Total = Number((p1Total + r1.score).toFixed(1));
       p2Total = Number((p2Total + r2.score).toFixed(1));
@@ -456,7 +512,7 @@
         p2Round: r2.score,
         p1Total,
         p2Total,
-        p1Text: buildNarration(p1.name, r1, cfg.title, cfg.topic),
+        p1Text: buildNarration(fighter1.name, r1, cfg.title, cfg.topic),
         p2Text: buildNarration(p2.name, r2, cfg.title, cfg.topic),
         isReplica: false
       });
@@ -467,7 +523,7 @@
     if (Math.abs(p1Total - p2Total) <= 3.5) {
       hadReplica = true;
       const repWeights = { ingenio: 0.40, puestaEnEscena: 0.30, dobleTempo: 0.15, moral: 0.15 };
-      const r1 = computeRoundScore(p1, repWeights);
+      const r1 = computeRoundScore(fighter1, repWeights);
       const r2 = computeRoundScore(p2, repWeights);
 
       if (Math.abs(r1.score - r2.score) < 0.2) {
@@ -485,7 +541,7 @@
         p2Round: r2.score,
         p1Total,
         p2Total,
-        p1Text: buildNarration(p1.name, r1, 'la Réplica', null),
+        p1Text: buildNarration(fighter1.name, r1, 'la Réplica', null),
         p2Text: buildNarration(p2.name, r2, 'la Réplica', null),
         isReplica: true
       });
@@ -649,7 +705,19 @@
 
     const ptbBonus = Math.round(battleResult.p1Total * div.ptbCashMultiplier);
     const mvpCash = playerIsMvp ? div.mvpBonusCash : 0;
-    const totalPrize = basePrize + ptbBonus + mvpCash;
+
+    // Liquidar apuesta de sponsor semanal si el mánager aceptó el reto
+    let sponsorCash = 0;
+    if (state.weeklyEvent && state.weeklyEvent.sponsorBet) {
+      sponsorCash = battleResult.won ? state.weeklyEvent.sponsorBet.win : state.weeklyEvent.sponsorBet.loss;
+      addNews(
+        sponsorCash >= 0
+          ? `SPONSOR: Prima de +${formatMoney(sponsorCash)} cobrada por victoria.`
+          : `SPONSOR: Penalización de ${formatMoney(sponsorCash)} por derrota.`
+      );
+    }
+
+    const totalPrize = basePrize + ptbBonus + mvpCash + sponsorCash;
 
     const prestigeGain = (battleResult.won ? div.prestigeWin : div.prestigeLoss) + (playerIsMvp ? div.mvpBonusPrestige : 0);
 
@@ -659,10 +727,12 @@
     if (battleResult.won) state.wins += 1;
     else state.losses += 1;
 
-    // 5. Entrenos y desgaste
+    // 5. Entrenos y desgaste (+ modificador de energía de la táctica elegida)
+    const tactic = getSelectedTactic();
     state.roster.forEach((mc) => {
       if (mc.id === competitorId) {
-        mc.stats.energia = clamp(mc.stats.energia - 22, 5, 100);
+        const battleFatigue = -22 + (tactic ? tactic.energyDelta : 0);
+        mc.stats.energia = clamp(mc.stats.energia + battleFatigue, 5, 100);
         mc.stats.moral = clamp(mc.stats.moral + (battleResult.won ? 7 : -5), 10, 100);
       }
 
@@ -714,6 +784,7 @@
 
     state.league.roundIndex += 1;
     state.week += 1;
+    state.weeklyEvent = pickWeeklyEvent(state.weeklyEvent?.eventId);
 
     // 7. Comprobar cierre de temporada (tras Jornada 9)
     if (state.league.roundIndex >= 9) {
@@ -1080,6 +1151,8 @@
     const opponentCrewId = playerMatch[0] === 'player' ? playerMatch[1] : playerMatch[0];
     const opponentCrew = state.league.standings.find((t) => t.id === opponentCrewId);
     const opponentMC = buildOpponentMCFromCrew(opponentCrew, div.tier);
+    const tactic = getSelectedTactic();
+    const scouting = getCrewScouting(opponentCrew);
 
     // En liga oficial siempre compites; si hay entryFee se descuenta (puede bajar caja si vas justo)
     state.budget -= div.entryFee;
@@ -1088,13 +1161,45 @@
       deepClone(competitor),
       opponentMC,
       `${div.shortName} · JORNADA ${String(roundIdx + 1).padStart(2, '0')}/09`,
-      opponentCrew.name
+      opponentCrew.name,
+      tactic,
+      scouting.topKey
     );
 
     openBattleModal(battleResult, competitor.id, {
       isPlayoff: false,
       opponentCrewId
     });
+  };
+
+  const resolveWeeklyEventChoice = (choiceIndex) => {
+    if (!state.weeklyEvent || state.weeklyEvent.resolvedChoiceIndex !== null) return;
+    const evDef = WEEKLY_EVENTS.find((e) => e.id === state.weeklyEvent.eventId);
+    if (!evDef || !evDef.choices[choiceIndex]) return;
+
+    const choice = evDef.choices[choiceIndex];
+    const eff = choice.effect || {};
+    const comp = state.roster.find((m) => m.id === state.selectedCompetitorId) || state.roster[0];
+
+    if (typeof eff.budget === 'number') state.budget += eff.budget;
+    if (typeof eff.prestige === 'number') state.prestige = clamp(state.prestige + eff.prestige, 0, 100);
+    if (comp) {
+      if (typeof eff.moral === 'number') comp.stats.moral = clamp(comp.stats.moral + eff.moral, 10, 100);
+      if (typeof eff.energia === 'number') comp.stats.energia = clamp(comp.stats.energia + eff.energia, 5, 100);
+      if (eff.stat && eff.stat.key) {
+        comp.stats[eff.stat.key] = clamp((comp.stats[eff.stat.key] || 60) + eff.stat.delta, 1, 99);
+      }
+    }
+    if (eff.sponsorBet) {
+      state.weeklyEvent.sponsorBet = eff.sponsorBet;
+    }
+
+    state.weeklyEvent.resolvedChoiceIndex = choiceIndex;
+    state.weeklyEvent.resultText = choice.resultText;
+    addNews(`EVENTO (${evDef.tag}): ${choice.resultText}`);
+    saveState();
+    renderAll();
+    showToast(choice.resultText, 'info');
   };
 
   // --- Renderizado UI ---
@@ -1175,22 +1280,64 @@
     document.getElementById('dash-round-label').textContent =
       roundIdx < 9 ? `JORNADA ${String(roundIdx + 1).padStart(2, '0')} DE 09` : 'TEMPORADA COMPLETADA';
 
-    // Próximo Rival Oficial
+    // Próximo Rival Oficial + Scouting
     const matchupEl = document.getElementById('dash-matchup-card');
+    let currentScouting = null;
     if (roundIdx < 9) {
       const matches = state.league.schedule[roundIdx] || [];
       const pair = matches.find(([a, b]) => a === 'player' || b === 'player');
       const oppId = pair ? (pair[0] === 'player' ? pair[1] : pair[0]) : null;
       const opp = state.league.standings.find((t) => t.id === oppId);
       const oppRank = sorted.findIndex((t) => t.id === oppId) + 1;
+      currentScouting = getCrewScouting(opp);
 
       matchupEl.innerHTML = opp ? `
         <p class="font-display text-2xl font-black uppercase italic leading-none text-white">${escapeHTML(opp.name)}</p>
         <p class="mt-1 font-mono-hud text-[11px] text-zinc-400">${escapeHTML(opp.city)} · Posición actual: <strong class="text-yellow-400">${oppRank}º (${opp.pts} pts)</strong></p>
         <p class="mt-1 font-mono-hud text-[11px] text-cyan-400">MC Estrella rival: <strong>${escapeHTML(opp.aceName)}</strong> (~${opp.ovr} OVR)</p>
+        <div class="mt-2 border border-cyan-400/30 bg-cyan-400/5 px-2.5 py-1.5 font-mono-hud text-[10px]">
+          <span class="font-bold uppercase text-cyan-300">🔍 SCOUTING:</span>
+          <span class="text-zinc-200">Fuerte en <strong class="text-yellow-400">${escapeHTML(currentScouting.topLabel)}</strong></span>
+          ${currentScouting.counterName ? `<span class="text-zinc-400"> · Counter: <strong class="text-lime-400">${escapeHTML(currentScouting.counterName)}</strong></span>` : ''}
+        </div>
       ` : '';
     } else {
       matchupEl.innerHTML = `<p class="font-display text-xl font-black uppercase italic text-yellow-400">Pulsa el botón para cerrar la temporada / jugar Playoff</p>`;
+    }
+
+    // Evento Semanal (FM Style)
+    const eventEl = document.getElementById('dash-weekly-event');
+    if (eventEl) {
+      const evState = state.weeklyEvent;
+      const evDef = evState ? WEEKLY_EVENTS.find((e) => e.id === evState.eventId) : null;
+      if (roundIdx >= 9 || !evDef) {
+        eventEl.classList.add('hidden');
+      } else {
+        eventEl.classList.remove('hidden');
+        const isResolved = evState.resolvedChoiceIndex !== null;
+        eventEl.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="bg-cyan-400 px-2 py-0.5 font-mono-hud text-[9px] font-extrabold uppercase text-black">${escapeHTML(evDef.tag)}</span>
+                <span class="font-mono-hud text-[10px] uppercase tracking-widest text-zinc-400">DECISIÓN DE SEMANA · JORNADA ${String(roundIdx + 1).padStart(2, '0')}</span>
+              </div>
+              <h3 class="mt-1 font-display text-xl font-black uppercase italic leading-tight text-white">${escapeHTML(evDef.title)}</h3>
+              <p class="mt-0.5 text-xs text-zinc-300">${escapeHTML(evDef.description)}</p>
+            </div>
+            <div class="flex flex-col gap-1.5 sm:items-end">
+              ${isResolved
+                ? `<div class="border border-lime-400/40 bg-lime-400/10 px-3 py-2 font-mono-hud text-[11px] font-bold text-lime-300">✔ ${escapeHTML(evState.resultText || 'Decisión tomada')}</div>`
+                : evDef.choices.map((ch, idx) => `
+                  <button data-event-choice="${idx}" class="btn-weekly-choice border border-zinc-700 bg-[#0b0c12] px-3 py-1.5 text-left font-mono-hud text-[11px] font-bold text-zinc-100 transition hover:border-yellow-400 hover:bg-yellow-400/10 hover:text-yellow-300">
+                    ▶ ${escapeHTML(ch.label)}
+                  </button>
+                `).join('')
+              }
+            </div>
+          </div>
+        `;
+      }
     }
 
     document.getElementById('selected-tournament-info').innerHTML = `
@@ -1241,6 +1388,31 @@
           </div>
         </div>
         ${tiredWarn}
+      `;
+    }
+
+    // Selector de Estrategia de Batalla
+    const selTactic = document.getElementById('select-tactic');
+    const tacticPreview = document.getElementById('tactic-preview');
+    if (selTactic && tacticPreview) {
+      const activeTactic = getSelectedTactic();
+      selTactic.innerHTML = BATTLE_TACTICS.map((t) => {
+        const isCounter = currentScouting && t.counters === currentScouting.topKey;
+        return `<option value="${t.id}" ${activeTactic.id === t.id ? 'selected' : ''}>
+          ${t.name.toUpperCase()}${isCounter ? ' ★ COUNTER' : ''} — ${t.short}
+        </option>`;
+      }).join('');
+
+      const isCounter = currentScouting && activeTactic.counters === currentScouting.topKey;
+      tacticPreview.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-white">${escapeHTML(activeTactic.name)}</span>
+          ${isCounter
+            ? '<span class="bg-lime-400/20 border border-lime-400/50 px-1.5 py-0.5 text-[10px] font-bold text-lime-300">★ COUNTER TÁCTICO (+3.3 PTB aprox.)</span>'
+            : `<span class="text-[10px] text-zinc-400">${escapeHTML(activeTactic.counterLabel)}</span>`
+          }
+        </div>
+        <p class="mt-1 text-[10px] leading-snug text-zinc-400">${escapeHTML(activeTactic.description)}</p>
       `;
     }
 
@@ -1599,6 +1771,19 @@
       state.selectedCompetitorId = e.target.value;
       saveState();
       renderDashboard();
+    });
+
+    document.getElementById('select-tactic')?.addEventListener('change', (e) => {
+      state.selectedTacticId = e.target.value;
+      saveState();
+      renderDashboard();
+    });
+
+    document.getElementById('dash-weekly-event')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-weekly-choice');
+      if (btn) {
+        resolveWeeklyEventChoice(Number(btn.dataset.eventChoice));
+      }
     });
 
     document.getElementById('squad-grid').addEventListener('change', (e) => {

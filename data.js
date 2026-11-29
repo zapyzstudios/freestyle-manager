@@ -588,3 +588,172 @@ const COUNTRY_META = {
   MX: { label: 'México', flag: '🇲🇽' },
   CL: { label: 'Chile', flag: '🇨🇱' }
 };
+
+const STAT_LABELS = {
+  ingenio: 'Ingenio',
+  flow: 'Flow',
+  metricas: 'Métricas',
+  dobleTempo: 'Doble Tempo',
+  puestaEnEscena: 'Puesta en Escena'
+};
+
+/**
+ * Estrategias pre-batalla estilo FM: modifican stats en tarima y desgaste físico.
+ * Si `counters` coincide con el punto fuerte del rival, da un bonus táctico en la batalla.
+ */
+const BATTLE_TACTICS = [
+  {
+    id: 'punch',
+    name: 'Ataque al Punch',
+    short: '+4 Ingenio, +2 Escena · -8 Energía extra',
+    counters: 'metricas',
+    counterLabel: 'Contrarresta Métricas',
+    statMods: { ingenio: 4, puestaEnEscena: 2 },
+    energyDelta: -8,
+    description: 'Buscar sangre y remates directos desde el minuto libre. Rompe a rivales técnicos de métrica.'
+  },
+  {
+    id: 'beat',
+    name: 'Control de Beat',
+    short: '+4 Flow, +3 Métricas · -4 Energía extra',
+    counters: 'dobleTempo',
+    counterLabel: 'Contrarresta Doble Tempo',
+    statMods: { flow: 4, metricas: 3 },
+    energyDelta: -4,
+    description: 'Cabalgar la instrumental con estructuras limpias y pausa. Frena a rivales acelerados.'
+  },
+  {
+    id: 'show',
+    name: 'Show & Tarima',
+    short: '+5 Escena, +4 Moral · -6 Energía extra',
+    counters: 'ingenio',
+    counterLabel: 'Contrarresta Ingenio',
+    statMods: { puestaEnEscena: 5, moral: 4 },
+    energyDelta: -6,
+    description: 'Comerse el escenario y meter al público en el bolsillo para anular el ingenio frío del rival.'
+  },
+  {
+    id: 'save',
+    name: 'Conservadora',
+    short: '-2 Ingenio, -2 Doble Tempo · +10 Energía ahorrada',
+    counters: 'puestaEnEscena',
+    counterLabel: 'Contrarresta Show/Escena',
+    statMods: { ingenio: -2, dobleTempo: -2 },
+    energyDelta: 10,
+    description: 'Dosificar aire y asegurar rondas sin quemar al MC. Ideal si llegas justo de energía.'
+  }
+];
+
+/**
+ * Eventos semanales interactivos entre jornadas.
+ */
+const WEEKLY_EVENTS = [
+  {
+    id: 'sponsor_barrio',
+    tag: 'PATROCINIO',
+    title: 'Marca local ofrece prima por victoria',
+    description: 'Una tienda streetwear del barrio quiere poner su logo en la camiseta de tu titular esta jornada.',
+    choices: [
+      {
+        label: 'Aceptar reto (+350€ si ganas / -150€ si pierdes)',
+        effect: { sponsorBet: { win: 350, loss: -150 } },
+        resultText: 'Contrato firmado: +350€ si ganas la batalla, -150€ de penalización si caes.'
+      },
+      {
+        label: 'Rechazar y centrarse (+2 Moral)',
+        effect: { moral: 2 },
+        resultText: 'Sin distracciones externas. Tu titular gana +2 Moral.'
+      }
+    ]
+  },
+  {
+    id: 'beef_redes',
+    tag: 'HYPE / REDES',
+    title: 'Clip viral y pique en redes antes de la fecha',
+    description: 'La crew rival ha soltado un freestyle tirando pullas a tu alineación. El público espera respuesta.',
+    choices: [
+      {
+        label: 'Responder con clip (+6 Moral, -8 Energía titular)',
+        effect: { moral: 6, energia: -8 },
+        resultText: 'El clip revienta comentarios: +6 Moral para tu titular, -8 Energía por grabar de madrugada.'
+      },
+      {
+        label: 'Pasar del circo (+3 Energía titular)',
+        effect: { energia: 3 },
+        resultText: 'Silencio táctico y descanso extra: +3 Energía.'
+      }
+    ]
+  },
+  {
+    id: 'cypher_clandestino',
+    tag: 'UNDERGROUND',
+    title: 'Cypher clandestino de madrugada',
+    description: 'Hay un cypher de nivel alto esta noche con bote en metálico, pero desgasta antes de la jornada.',
+    choices: [
+      {
+        label: 'Ir a rapear (+160€, +2 Ingenio, -12 Energía)',
+        effect: { budget: 160, stat: { key: 'ingenio', delta: 2 }, energia: -12 },
+        resultText: 'Tu titular se sale en el cypher: +160€, +2 Ingenio, -12 Energía.'
+      },
+      {
+        label: 'Quedarse en casa (+8 Energía)',
+        effect: { energia: 8 },
+        resultText: 'Priorizas la liga: +8 Energía para tu titular.'
+      }
+    ]
+  },
+  {
+    id: 'sesion_estudio',
+    tag: 'PREPARACIÓN',
+    title: 'Sesión privada con beatmaker del circuito',
+    description: 'Un productor te ofrece 2 horas de estudio probando bases inéditas de la jornada.',
+    choices: [
+      {
+        label: 'Pagar sesión (-200€, +3 Flow titular)',
+        effect: { budget: -200, stat: { key: 'flow', delta: 3 } },
+        resultText: 'Gran sesión sobre bombos y traps: -200€, +3 Flow.'
+      },
+      {
+        label: 'Entrenar en el parque gratis (+2 Moral)',
+        effect: { moral: 2 },
+        resultText: 'Entreno con altavoz portátil en la plaza: +2 Moral.'
+      }
+    ]
+  },
+  {
+    id: 'bolo_express',
+    tag: 'CONTRATO',
+    title: 'Showcase rápido en sala local',
+    description: 'Te ofrecen un bolo corto el jueves antes de la fecha oficial.',
+    choices: [
+      {
+        label: 'Hacer el bolo (+260€, -10 Energía titular)',
+        effect: { budget: 260, energia: -10 },
+        resultText: 'Caja llena (+260€), aunque el titular llega con -10 Energía.'
+      },
+      {
+        label: 'Rechazar bolo (+4 Moral titular)',
+        effect: { moral: 4 },
+        resultText: 'El MC agradece centrarse en competir: +4 Moral.'
+      }
+    ]
+  },
+  {
+    id: 'rueda_prensa',
+    tag: 'PRENSA FMS',
+    title: 'Cara a cara promocional de la jornada',
+    description: 'La organización te pide mandar a tu titular al cara a cara previo para calentar el cruce.',
+    choices: [
+      {
+        label: 'Mandar al titular (+3 Prestigio, +3 Moral, -5 Energía)',
+        effect: { prestige: 3, moral: 3, energia: -5 },
+        resultText: 'Buen cara a cara ante cámaras: +3 Prestigio, +3 Moral, -5 Energía.'
+      },
+      {
+        label: 'Mandar nota escrita (+0)',
+        effect: {},
+        resultText: 'Perfil bajo esta semana. Sin cambios en el vestuario.'
+      }
+    ]
+  }
+];
