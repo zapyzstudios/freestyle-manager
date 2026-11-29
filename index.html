@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freestyle Crew Manager — Street Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="antialiased selection:bg-yellow-400 selection:text-black">
+
+  <!-- TOP BROADCAST HUD -->
+  <header class="sticky top-0 z-30 border-b-2 border-yellow-400/80 bg-[#0b0b0f]/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <!-- Brand + Crew Tag -->
+      <div class="flex items-center gap-3.5">
+        <div class="clip-bevel-sm flex h-11 w-12 items-center justify-center bg-yellow-400 font-display text-2xl font-black italic tracking-tighter text-black shadow-[3px_3px_0px_#ff3b1f]">
+          FMS
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="header-crew-name" class="font-display text-2xl font-black uppercase italic leading-none tracking-wide text-white sm:text-3xl">
+              MI CREW
+            </h1>
+            <button id="btn-edit-crew" title="Renombrar Crew" class="border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono-hud text-[10px] font-bold uppercase text-zinc-300 transition hover:border-yellow-400 hover:text-yellow-400">
+              TAG
+            </button>
+          </div>
+          <p id="header-division-sub" class="mt-0.5 font-mono-hud text-[10px] uppercase tracking-widest text-zinc-400">
+            TEMPORADA 01 // DIV.3 PARQUE
+          </p>
+        </div>
+      </div>
+
+      <!-- Broadcast Telemetry + Advance CTA -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div class="clip-bevel-sm border border-zinc-800 bg-[#14151d] px-3 py-1.5">
+          <span class="block font-mono-hud text-[9px] uppercase tracking-widest text-zinc-500">JORNADA</span>
+          <span id="header-week" class="font-mono-hud text-sm font-extrabold text-white">T1 · J01/09</span>
+        </div>
+
+        <div class="clip-bevel-sm border border-zinc-800 bg-[#14151d] px-3 py-1.5">
+          <span class="block font-mono-hud text-[9px] uppercase tracking-widest text-zinc-500">CAJA CREW</span>
+          <span id="header-budget" class="font-mono-hud text-sm font-extrabold text-yellow-400">2.500 €</span>
+        </div>
+
+        <div class="clip-bevel-sm flex items-center gap-2 border border-zinc-800 bg-[#14151d] px-3 py-1.5">
+          <div>
+            <span class="block font-mono-hud text-[9px] uppercase tracking-widest text-zinc-500">PRESTIGIO</span>
+            <span id="header-prestige" class="font-mono-hud text-sm font-extrabold text-cyan-400">10 PTS</span>
+          </div>
+          <span id="header-tier-badge" class="px-2 py-0.5 font-display text-xs font-black uppercase italic tracking-wider tier-parque">PARQUE</span>
+        </div>
+
+        <div class="clip-bevel-sm border border-zinc-800 bg-[#14151d] px-2.5 py-1.5" title="Estado de sincronización con datos reales">
+          <span class="block font-mono-hud text-[9px] uppercase tracking-widest text-zinc-500">📡 LIVE</span>
+          <span id="header-sync-badge" class="font-mono-hud text-[9px] uppercase tracking-widest text-zinc-600">OFFLINE</span>
+        </div>
+
+        <button id="btn-advance-week" class="clip-bevel-sm flex items-center gap-2 bg-yellow-400 px-4 py-2.5 font-display text-lg font-black uppercase italic tracking-wider text-black shadow-[4px_4px_0px_#ff3b1f] transition hover:bg-yellow-300 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+          <span id="btn-advance-label">Avanzar Jornada</span>
+          <span class="font-mono-hud text-xs not-italic">▶</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Console Mode Selector Tabs -->
+    <div class="mx-auto flex max-w-7xl items-center justify-between border-t border-zinc-800/90 bg-[#0e0f14] px-4 sm:px-6">
+      <nav class="flex items-center gap-1 overflow-x-auto py-2" aria-label="Modos de juego">
+        <span class="ps-key mr-1 hidden sm:inline-flex">L1</span>
+        <button data-tab="dashboard" class="nav-tab"></button>
+        <button data-tab="squad" class="nav-tab"></button>
+        <button data-tab="market" class="nav-tab"></button>
+        <button data-tab="tournaments" class="nav-tab"></button>
+        <span class="ps-key ml-1 hidden sm:inline-flex">R1</span>
+      </nav>
+
+      <button id="btn-reset-save" class="ml-2 shrink-0 border border-red-500/40 bg-red-500/10 px-2.5 py-1 font-mono-hud text-[10px] font-bold uppercase text-red-400 transition hover:bg-red-500 hover:text-black">
+        RESET SAVE
+      </button>
+    </div>
+  </header>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="pointer-events-none fixed bottom-5 right-5 z-50 flex max-w-sm flex-col gap-2"></div>
+
+  <!-- MAIN ARENA -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+
+    <!-- TAB 1: CENTRAL -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <!-- Top Strip KPIs -->
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="street-card clip-bevel p-4 border-l-4 border-l-yellow-400">
+          <p class="font-mono-hud text-[10px] font-bold uppercase tracking-widest text-zinc-400">POSICIÓN EN LIGA</p>
+          <p id="dash-league-pos" class="mt-1 font-display text-3xl font-black italic leading-none text-white">-- / 10</p>
+          <p id="dash-league-pts" class="mt-1.5 font-mono-hud text-xs text-yellow-400">0 PTS · 0 PTB</p>
+        </div>
+
+        <div class="street-card clip-bevel p-4 border-l-4 border-l-[#ff3b1f]">
+          <p class="font-mono-hud text-[10px] font-bold uppercase tracking-widest text-zinc-400">NÓMINA & ROSTER</p>
+          <p id="dash-wages" class="mt-1 font-display text-3xl font-black italic leading-none text-[#ff6b4a]">265 €/SEM</p>
+          <p id="dash-roster-count" class="mt-1.5 font-mono-hud text-[11px] text-zinc-400">2 / 6 MCS · 61 OVR</p>
+        </div>
+
+        <div class="street-card clip-bevel p-4 border-l-4 border-l-cyan-400">
+          <p class="font-mono-hud text-[10px] font-bold uppercase tracking-widest text-zinc-400">RÉCORD HISTÓRICO</p>
+          <p id="dash-record" class="mt-1 font-display text-3xl font-black italic leading-none text-cyan-400">0V - 0D</p>
+          <p id="dash-winrate" class="mt-1.5 font-mono-hud text-[11px] text-zinc-400">WINRATE: 0%</p>
+        </div>
+
+        <div class="street-card clip-bevel p-4 border-l-4 border-l-lime-400">
+          <p class="font-mono-hud text-[10px] font-bold uppercase tracking-widest text-zinc-400">OBJETIVO TEMPORADA</p>
+          <p id="dash-next-tier" class="mt-1 font-display text-2xl font-black italic leading-none text-lime-400">TOP 2 ASCENSO</p>
+          <div class="seg-track mt-2.5 w-full">
+            <div id="dash-prestige-bar" class="seg-fill bg-gradient-to-r from-lime-400 via-yellow-400 to-[#ff3b1f]" style="width: 10%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fight Card + Broadcast Ticker -->
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="street-card street-card-volt clip-bevel p-5 lg:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+            <div>
+              <span id="dash-division-pill" class="bg-yellow-400 px-2 py-0.5 font-mono-hud text-[10px] font-extrabold uppercase text-black">DIV.3 PARQUE</span>
+              <h2 class="mt-1 font-display text-2xl font-black uppercase italic tracking-wide text-white">
+                CRUCE OFICIAL // <span id="dash-round-label" class="text-yellow-400">JORNADA 01 DE 09</span>
+              </h2>
+            </div>
+            <button id="btn-goto-table" class="border border-cyan-400/40 bg-cyan-400/10 px-2.5 py-1 font-mono-hud text-[10px] font-bold uppercase text-cyan-300 transition hover:bg-cyan-400 hover:text-black">
+              VER CLASIFICACIÓN →
+            </button>
+          </div>
+
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <!-- Próximo Rival Oficial -->
+            <div class="border border-zinc-800 bg-[#0a0a0e] p-3.5">
+              <span class="block font-mono-hud text-[10px] font-bold uppercase tracking-widest text-[#ff6b4a]">
+                RIVAL OFICIAL DE LA JORNADA
+              </span>
+              <div id="dash-matchup-card" class="mt-2"></div>
+              <p id="selected-tournament-info" class="mt-3 border-t border-zinc-800/80 pt-2.5 text-xs leading-relaxed text-zinc-400"></p>
+            </div>
+
+            <!-- Selector de MC Titular -->
+            <div>
+              <label for="select-competitor" class="mb-1.5 block font-mono-hud text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                ALINEACIÓN // MC TITULAR EN TARIMA
+              </label>
+              <select id="select-competitor" class="w-full border border-zinc-700 bg-[#0a0a0e] px-3 py-2.5 font-mono-hud text-xs font-bold text-white outline-none focus:border-yellow-400"></select>
+              <div id="selected-competitor-preview" class="mt-2.5 border border-zinc-800 bg-[#0a0a0e] p-3"></div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 pt-4">
+            <div class="font-mono-hud text-[11px] text-zinc-400">
+              Sistema FMS: <span class="text-white font-bold">3 / 2 / 1 / 0 pts</span> + primas Comunio por PTB y MVP.
+            </div>
+            <button id="btn-dash-advance" class="clip-bevel-sm bg-[#ff3b1f] px-5 py-2.5 font-display text-lg font-black uppercase italic tracking-wider text-white shadow-[3px_3px_0px_#facc15] transition hover:brightness-110">
+              IR A LA BATALLA ▶
+            </button>
+          </div>
+        </div>
+
+        <!-- Underground Ticker -->
+        <div class="street-card clip-bevel p-5">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+            <h2 class="font-display text-xl font-black uppercase italic tracking-wide text-white">RADIO DEL PARQUE</h2>
+            <span class="font-mono-hud text-[10px] text-[#ff3b1f] font-bold">COMUNIO + FMS //</span>
+          </div>
+          <ul id="dash-news-feed" class="mt-3 space-y-2 font-mono-hud text-[11px] text-zinc-300"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PLANTILLA (CROMOS) -->
+    <section id="tab-squad" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-zinc-800 pb-3">
+        <div>
+          <span class="font-mono-hud text-[10px] font-bold uppercase tracking-widest text-yellow-400">ROSTER & ENTRENAMIENTO</span>
+          <h2 class="font-display text-3xl font-black uppercase italic leading-none text-white">CROMOS DE LA CREW</h2>
+        </div>
+        <div class="border border-zinc-800 bg-[#12131a] px-3.5 py-2 font-mono-hud text-xs text-zinc-300">
+          NÓMINA: <span id="squad-total-wages" class="font-extrabold text-[#ff6b4a]">0 €</span> / JORNADA
+        </div>
+      </div>
+
+      <div id="squad-grid" class="grid gap-5 md:grid-cols-2"></div>
+    </section>
+
+    <!-- TAB 3: MERCADO (SCOUTING) -->
+    <section id="tab-market" class="tab-panel hidden space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-800 pb-3">
+        <div>
+          <span class="font-mono-hud text-[10px] font-bold uppercase tracking-widest text-cyan-400">MERCADO DINÁMICO COMUNIO</span>
+          <h2 class="font-display text-3xl font-black uppercase italic leading-none text-white">MERCADO DE FREESTYLERS</h2>
+          <p class="mt-1 text-xs text-zinc-400">Los precios fluctúan cada jornada según rendimiento. Regional exige <span class="text-cyan-400 font-bold">35 Prest.</span> · Profesional <span class="text-yellow-400 font-bold">70 Prest.</span></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-market-filter="ALL" class="market-filter-btn"></button>
+          <button data-market-filter="Parque" class="market-filter-btn"></button>
+          <button data-market-filter="Regional" class="market-filter-btn"></button>
+          <button data-market-filter="Profesional" class="market-filter-btn"></button>
+        </div>
+      </div>
+
+      <div id="market-grid" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3"></div>
+    </section>
+
+    <!-- TAB 4: LIGA & ACTAS -->
+    <section id="tab-tournaments" class="tab-panel hidden space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-zinc-800 pb-3">
+        <div>
+          <span class="font-mono-hud text-[10px] font-bold uppercase tracking-widest text-[#ff3b1f]">SISTEMA DE LIGAS FMS // 10 CREWS · 9 JORNADAS</span>
+          <h2 id="league-table-title" class="font-display text-3xl font-black uppercase italic leading-none text-white">CLASIFICACIÓN OFICIAL</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 font-mono-hud text-[10px] font-bold uppercase">
+          <span class="border border-lime-400/50 bg-lime-400/10 px-2 py-1 text-lime-300">1-2 ASCENSO DIRECTO</span>
+          <span class="border border-cyan-400/50 bg-cyan-400/10 px-2 py-1 text-cyan-300">3 PLAYOFF ASC.</span>
+          <span class="border border-amber-400/50 bg-amber-400/10 px-2 py-1 text-amber-300">8 PLAYOFF PERM.</span>
+          <span class="border border-red-500/50 bg-red-500/10 px-2 py-1 text-red-400">9-10 DESCENSO</span>
+        </div>
+      </div>
+
+      <!-- Tabla de Clasificación + MVP de la Última Jornada -->
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="street-card clip-bevel overflow-hidden lg:col-span-2">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left font-mono-hud text-xs">
+              <thead class="border-b border-zinc-800 bg-[#0b0c11] text-[10px] uppercase tracking-wider text-zinc-400">
+                <tr>
+                  <th class="px-3 py-3">#</th>
+                  <th class="px-3 py-3">CREW</th>
+                  <th class="px-2 py-3 text-center">PJ</th>
+                  <th class="px-2 py-3 text-center">V</th>
+                  <th class="px-2 py-3 text-center">VR</th>
+                  <th class="px-2 py-3 text-center">DR</th>
+                  <th class="px-2 py-3 text-center">D</th>
+                  <th class="px-2 py-3 text-right">PTB</th>
+                  <th class="px-3 py-3 text-right text-yellow-400">PTS</th>
+                </tr>
+              </thead>
+              <tbody id="league-table-body" class="divide-y divide-zinc-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel Derecho: Resultados de la Jornada y MVP -->
+        <div class="space-y-4">
+          <div class="street-card street-card-volt clip-bevel p-4">
+            <span class="bg-yellow-400 px-2 py-0.5 font-mono-hud text-[10px] font-extrabold uppercase text-black">COMUNIO MVP</span>
+            <h3 class="mt-1 font-display text-xl font-black uppercase italic text-white">MVP DE LA ÚLTIMA JORNADA</h3>
+            <div id="league-mvp-box" class="mt-2.5 font-mono-hud text-xs text-zinc-300"></div>
+          </div>
+
+          <div class="street-card clip-bevel p-4">
+            <h3 class="border-b border-zinc-800 pb-2 font-display text-xl font-black uppercase italic text-white">ÚLTIMOS RESULTADOS DE LIGA</h3>
+            <div id="league-round-results" class="mt-3 space-y-1.5 font-mono-hud text-[11px] text-zinc-300"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pirámide de Divisiones -->
+      <div id="tournaments-list" class="grid gap-4 md:grid-cols-3"></div>
+
+      <!-- Actas Históricas de la Crew -->
+      <div class="street-card clip-bevel p-5">
+        <h3 class="border-b border-zinc-800 pb-2.5 font-display text-2xl font-black uppercase italic text-white">ACTAS OFICIALES DE TU CREW</h3>
+        <div id="history-list" class="mt-4 space-y-2.5 text-sm"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: FUNDAR CREW -->
+  <div id="modal-crew" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4 backdrop-blur-sm">
+    <div class="street-card street-card-volt clip-bevel w-full max-w-md p-6">
+      <div class="flex items-center gap-3">
+        <div class="clip-bevel-sm flex h-11 w-12 items-center justify-center bg-yellow-400 font-display text-2xl font-black italic text-black shadow-[3px_3px_0px_#ff3b1f]">FMS</div>
+        <div>
+          <h2 class="font-display text-2xl font-black uppercase italic leading-none text-white">FUNDA TU CREW</h2>
+          <p class="mt-0.5 font-mono-hud text-[11px] text-zinc-400">De BDP en el parque a la Gran Nacional.</p>
+        </div>
+      </div>
+
+      <form id="form-crew-name" class="mt-5 space-y-4">
+        <div>
+          <label for="input-crew-name" class="mb-1.5 block font-mono-hud text-[10px] font-bold uppercase tracking-widest text-zinc-300">
+            TAG / NOMBRE DE LA CREW
+          </label>
+          <input id="input-crew-name" type="text" maxlength="28" required placeholder="Ej: Norte Sur Crew"
+            class="w-full border border-zinc-700 bg-[#09090d] px-3.5 py-2.5 font-display text-xl font-bold uppercase tracking-wide text-white outline-none focus:border-yellow-400" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="btn-cancel-crew-modal" type="button" class="hidden border border-zinc-700 px-4 py-2 font-mono-hud text-xs font-bold uppercase text-zinc-300 hover:bg-zinc-800">
+            CANCELAR
+          </button>
+          <button type="submit" class="clip-bevel-sm bg-yellow-400 px-5 py-2.5 font-display text-lg font-black uppercase italic text-black shadow-[3px_3px_0px_#ff3b1f] hover:bg-yellow-300">
+            ENTRAR AL CIRCUITO ▶
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PANTALLA VS / BROADCAST FMS -->
+  <div id="modal-battle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-3 backdrop-blur-md sm:p-5">
+    <div class="street-card flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden border-2 border-yellow-400/70">
+      <div class="vs-split-bg border-b-2 border-zinc-800 px-4 py-4 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="battle-tournament-name" class="bg-yellow-400 px-2.5 py-0.5 font-mono-hud text-[11px] font-extrabold uppercase text-black">
+            DIV.3 PARQUE · JORNADA 01
+          </span>
+          <span id="battle-status-pill" class="border border-red-500/50 bg-red-500/20 px-2.5 py-0.5 font-mono-hud text-[10px] font-bold uppercase text-red-300">
+            ● EN DIRECTO
+          </span>
+        </div>
+
+        <div class="mt-3 grid grid-cols-7 items-center gap-2">
+          <div class="col-span-3 flex items-center gap-3 border border-yellow-400/35 bg-[#0c0d12]/90 p-2.5">
+            <div id="battle-p1-avatar" class="h-14 w-14 shrink-0 overflow-hidden border border-yellow-400/60 bg-zinc-900"></div>
+            <div class="min-w-0 flex-1">
+              <p id="battle-p1-crew" class="truncate font-mono-hud text-[9px] font-bold uppercase text-yellow-400">TU CREW</p>
+              <p id="battle-p1-name" class="truncate font-display text-2xl font-black uppercase italic leading-none text-white">KAVRON</p>
+              <p id="battle-p1-score" class="mt-0.5 font-mono-hud text-xl font-extrabold text-yellow-400">0.0</p>
+            </div>
+          </div>
+
+          <div class="col-span-1 flex flex-col items-center justify-center text-center">
+            <span class="font-display text-3xl font-black italic leading-none text-white drop-shadow-[2px_2px_0px_#ff3b1f]">VS</span>
+            <span id="battle-round-indicator" class="mt-1 bg-zinc-900 px-1.5 py-0.5 font-mono-hud text-[9px] font-bold uppercase text-zinc-300">
+              READY
+            </span>
+          </div>
+
+          <div class="col-span-3 flex flex-row-reverse items-center gap-3 border border-[#ff3b1f]/40 bg-[#0c0d12]/90 p-2.5 text-right">
+            <div id="battle-p2-avatar" class="h-14 w-14 shrink-0 overflow-hidden border border-[#ff3b1f]/60 bg-zinc-900"></div>
+            <div class="min-w-0 flex-1">
+              <p id="battle-p2-crew" class="truncate font-mono-hud text-[9px] font-bold uppercase text-[#ff6b4a]">RIVAL</p>
+              <p id="battle-p2-name" class="truncate font-display text-2xl font-black uppercase italic leading-none text-white">IBÁN</p>
+              <p id="battle-p2-score" class="mt-0.5 font-mono-hud text-xl font-extrabold text-[#ff6b4a]">0.0</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="battle-log" class="flex-1 space-y-3 overflow-y-auto bg-[#09090d] p-4 sm:p-5"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 bg-[#0d0e14] px-5 py-3.5">
+        <div id="battle-result-summary" class="font-mono-hud text-xs font-bold text-zinc-300">
+          SIMULANDO TARIMA...
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-battle-next" class="border border-zinc-700 bg-zinc-900 px-3.5 py-2 font-mono-hud text-xs font-bold uppercase text-white hover:border-yellow-400 hover:text-yellow-400">
+            SIGUIENTE ▶
+          </button>
+          <button id="btn-battle-skip" class="border border-[#ff3b1f]/60 bg-[#ff3b1f]/15 px-3.5 py-2 font-mono-hud text-xs font-bold uppercase text-[#ff7b5c] hover:bg-[#ff3b1f] hover:text-white">
+            IR AL VEREDICTO ⏭
+          </button>
+          <button id="btn-battle-close" class="clip-bevel-sm hidden bg-yellow-400 px-5 py-2 font-display text-lg font-black uppercase italic text-black shadow-[3px_3px_0px_#ff3b1f] hover:bg-yellow-300">
+            CONTINUAR ▶
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FIN DE TEMPORADA / ASCENSO Y PLAYOFF -->
+  <div id="modal-season-end" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4 backdrop-blur-md">
+    <div class="street-card street-card-volt clip-bevel w-full max-w-2xl p-6">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <span id="season-end-badge" class="bg-yellow-400 px-2.5 py-0.5 font-mono-hud text-[10px] font-extrabold uppercase text-black">FIN DE TEMPORADA</span>
+          <h2 id="season-end-title" class="mt-1 font-display text-3xl font-black uppercase italic leading-none text-white">RESUMEN OFICIAL</h2>
+        </div>
+        <div id="season-end-rank" class="clip-bevel-sm border border-zinc-700 bg-[#0b0c11] px-4 py-2 text-center">
+          <span class="block font-mono-hud text-[9px] text-zinc-400">POSICIÓN</span>
+          <span class="font-display text-3xl font-black italic text-yellow-400">1º</span>
+        </div>
+      </div>
+
+      <div id="season-end-body" class="mt-4 space-y-3 font-mono-hud text-xs text-zinc-200"></div>
+
+      <div class="mt-6 flex justify-end gap-3 border-t border-zinc-800 pt-4">
+        <button id="btn-season-playoff" class="clip-bevel-sm hidden bg-[#ff3b1f] px-5 py-2.5 font-display text-lg font-black uppercase italic text-white shadow-[3px_3px_0px_#facc15] hover:brightness-110">
+          JUGAR PLAYOFF DECISIVO ▶
+        </button>
+        <button id="btn-season-next" class="clip-bevel-sm bg-yellow-400 px-5 py-2.5 font-display text-lg font-black uppercase italic text-black shadow-[3px_3px_0px_#ff3b1f] hover:bg-yellow-300">
+          ARRANCAR NUEVA TEMPORADA ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

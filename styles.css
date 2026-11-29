@@ -1,0 +1,206 @@
+/* Freestyle Crew Manager — FMS Broadcast + FIFA Street / PS Underground UI */
+
+:root {
+  --bg-asphalt: #08080b;
+  --bg-panel: #111218;
+  --bg-panel-2: #171922;
+  --volt: #facc15;
+  --street-red: #ff3b1f;
+  --cyan-tv: #00e5ff;
+  --lime-park: #a3e635;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-asphalt);
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(250, 204, 21, 0.11), transparent 36%),
+    radial-gradient(circle at 88% 8%, rgba(255, 59, 31, 0.12), transparent 34%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+  color: #f4f4f5;
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+.font-display {
+  font-family: 'Barlow Condensed', 'Teko', sans-serif;
+}
+
+.font-mono-hud {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090d;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--volt);
+}
+
+/* Angled PlayStation / FIFA Street Cuts */
+.clip-bevel {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+.clip-bevel-sm {
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+
+.clip-slant-r {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.clip-cromo-photo {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+
+/* Hard Arcade Panel Shadow */
+.street-card {
+  background: linear-gradient(165deg, #161822 0%, #0d0e14 100%);
+  border: 1px solid #272936;
+  box-shadow: 5px 5px 0px #000000;
+}
+
+.street-card-volt {
+  border-color: rgba(250, 204, 21, 0.45);
+  box-shadow: 5px 5px 0px rgba(250, 204, 21, 0.16);
+}
+
+/* Cromo Card Frame by Tier */
+.cromo-parque {
+  background: linear-gradient(155deg, #161a14 0%, #0c0e0c 100%);
+  border: 1px solid rgba(163, 230, 53, 0.38);
+  box-shadow: 5px 5px 0px #000000;
+}
+
+.cromo-regional {
+  background: linear-gradient(155deg, #0e1924 0%, #090d14 100%);
+  border: 1px solid rgba(0, 229, 255, 0.42);
+  box-shadow: 5px 5px 0px #000000;
+}
+
+.cromo-profesional {
+  background: linear-gradient(155deg, #21180b 0%, #110b09 100%);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  box-shadow: 5px 5px 0px rgba(255, 59, 31, 0.24);
+}
+
+/* Tier Badges */
+.tier-parque {
+  background: #a3e635;
+  color: #090d05;
+}
+
+.tier-regional {
+  background: #00e5ff;
+  color: #041219;
+}
+
+.tier-profesional {
+  background: linear-gradient(90deg, #facc15 0%, #ff5500 100%);
+  color: #09090b;
+}
+
+/* Segmented Equalizer / Arcade Stat Bar */
+.seg-track {
+  position: relative;
+  height: 8px;
+  background: #1f222e;
+  overflow: hidden;
+}
+
+.seg-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 8px,
+    #0d0e14 8px,
+    #0d0e14 10px
+  );
+  pointer-events: none;
+}
+
+.seg-fill {
+  height: 100%;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* PS Button Prompt Badge */
+.ps-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #3f3f46;
+  background: #18181b;
+  padding: 1px 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  color: #a1a1aa;
+}
+
+/* Portrait Halftone Overlay */
+.portrait-scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(8, 8, 11, 0.92) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 3px);
+  pointer-events: none;
+}
+
+/* Tab & Log Animations */
+.tab-panel {
+  animation: hardCutIn 0.14s ease-out;
+}
+
+@keyframes hardCutIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.battle-log-entry {
+  animation: logSnap 0.2s ease-out;
+}
+
+@keyframes logSnap {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* VS Split Diagonal Header */
+.vs-split-bg {
+  background: linear-gradient(108deg, rgba(250, 204, 21, 0.14) 0%, rgba(250, 204, 21, 0.04) 48%, rgba(255, 59, 31, 0.04) 52%, rgba(255, 59, 31, 0.16) 100%);
+}
