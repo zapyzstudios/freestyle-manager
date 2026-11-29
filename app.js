@@ -1659,7 +1659,7 @@
     const mvp = state.league.lastMvp;
     mvpBox.innerHTML = mvp
       ? `<p class="text-sm font-extrabold text-yellow-400">${escapeHTML(mvp.mcName)} <span class="text-zinc-400 font-normal">(${escapeHTML(mvp.crewName)})</span></p>
-         <p class="mt-1 text-xs text-cyan-300">Puntuación: <strong>${mvp.ptb.toFixed(1)} PTB</strong> · Bono Comunio: +${formatMoney(div.mvpBonusCash)}</p>`
+         <p class="mt-1 text-xs text-cyan-300">Puntuación: <strong>${mvp.ptb.toFixed(1)} PTB</strong> · Bono MVP: +${formatMoney(div.mvpBonusCash)}</p>`
       : `<p class="text-zinc-400">Simula la Jornada 01 para coronar al primer MVP.</p>`;
 
     // Resultados última jornada
