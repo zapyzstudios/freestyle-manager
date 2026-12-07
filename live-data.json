@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-11-30T20:55:35.253381+00:00",
-  "weekNumber": 49,
+  "updatedAt": "2026-12-07T21:30:01.961169+00:00",
+  "weekNumber": 50,
   "year": 2026,
   "scrapedCount": 15,
   "totalMCs": 15,
@@ -135,10 +135,10 @@
     "mnak": {
       "name": "Mnak",
       "avatar": "https://assets.freestylestats.com/assets/035d3184-77b9-44e8-a58b-8841c3800b14?width=256&height=256&format=auto",
-      "wins": 119,
+      "wins": 122,
       "losses": 56,
-      "totalBattles": 175,
-      "winrate": 0.68,
+      "totalBattles": 178,
+      "winrate": 0.69,
       "formDelta": 150,
       "medals": [],
       "golds": 0,
@@ -149,9 +149,9 @@
     "mecha": {
       "name": "Mecha",
       "avatar": "https://assets.freestylestats.com/assets/be1df864-6fda-4616-aaa4-111ec467cfd7?width=256&height=256&format=auto",
-      "wins": 130,
+      "wins": 131,
       "losses": 57,
-      "totalBattles": 187,
+      "totalBattles": 188,
       "winrate": 0.7,
       "formDelta": 150,
       "medals": [],
@@ -163,10 +163,10 @@
     "larrix": {
       "name": "Larrix",
       "avatar": "https://assets.freestylestats.com/assets/5b100f3e-9bb5-4e3f-b09b-244041eda4d2?width=256&height=256&format=auto",
-      "wins": 71,
+      "wins": 73,
       "losses": 35,
-      "totalBattles": 106,
-      "winrate": 0.67,
+      "totalBattles": 108,
+      "winrate": 0.68,
       "formDelta": 150,
       "medals": [],
       "golds": 0,
@@ -177,9 +177,9 @@
     "gazir": {
       "name": "Gazir",
       "avatar": "https://assets.freestylestats.com/assets/71a2bd3a-f1b7-4586-a417-3fa1964e741e?width=256&height=256&format=auto",
-      "wins": 368,
+      "wins": 369,
       "losses": 52,
-      "totalBattles": 420,
+      "totalBattles": 421,
       "winrate": 0.88,
       "formDelta": 150,
       "medals": [],
@@ -191,9 +191,9 @@
     "chuty": {
       "name": "Chuty",
       "avatar": "https://assets.freestylestats.com/assets/7e10c4a7-a4a0-47a1-9684-56ae2a5dd453?width=256&height=256&format=auto",
-      "wins": 256,
+      "wins": 259,
       "losses": 48,
-      "totalBattles": 304,
+      "totalBattles": 307,
       "winrate": 0.84,
       "formDelta": 150,
       "medals": [],
@@ -205,9 +205,9 @@
     "aczino": {
       "name": "Aczino",
       "avatar": "https://assets.freestylestats.com/assets/4e5168f6-ec4c-409e-8a5d-bb5715acf54d?width=256&height=256&format=auto",
-      "wins": 200,
-      "losses": 40,
-      "totalBattles": 240,
+      "wins": 201,
+      "losses": 41,
+      "totalBattles": 242,
       "winrate": 0.83,
       "formDelta": 150,
       "medals": [],
@@ -220,11 +220,11 @@
   "weeklyHighlights": [
     "Ibán en racha (11V-7D, 61% WR)",
     "Sweet Pain en racha (81V-41D, 66% WR)",
-    "Mnak en racha (119V-56D, 68% WR)",
-    "Mecha en racha (130V-57D, 70% WR)",
-    "Larrix en racha (71V-35D, 67% WR)",
-    "Gazir en racha (368V-52D, 88% WR)",
-    "Chuty en racha (256V-48D, 84% WR)",
-    "Aczino en racha (200V-40D, 83% WR)"
+    "Mnak en racha (122V-56D, 69% WR)",
+    "Mecha en racha (131V-57D, 70% WR)",
+    "Larrix en racha (73V-35D, 68% WR)",
+    "Gazir en racha (369V-52D, 88% WR)",
+    "Chuty en racha (259V-48D, 84% WR)",
+    "Aczino en racha (201V-41D, 83% WR)"
   ]
 }
